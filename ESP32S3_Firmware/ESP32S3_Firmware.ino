@@ -1,15 +1,84 @@
 #include <WiFi.h>
+#include "secure.h"
 
-//Netwerk
-IPAdress ip(192, 168, 2, 2);
+// Netwerk
+const IPAddress ip(192, 168, 2, 2);
+const IPAddress gateway(0, 0, 0, 0);
+const IPAddress subnet(255, 255, 255, 0);
+
+//Drukknop
+const int buttonPin = 4; // GPIO10
+
+void checkWifi(){
+  if(WiFi.status() != WL_CONNECTED){
+    Serial.println("Verbinding verloren.");
+    while(!connectWifi()){
+      Serial.println("Verbinding mislukt door timeout.");
+    }
+    
+  }
+}
+
+bool connectWifi(){
+    Serial.println("Proberen te verbinden met de server...");
+
+    WiFi.begin(ssid, pass);
+    unsigned long t0 = millis();
+
+    while(WiFi.status() != WL_CONNECTED){
+      if(millis() - t0 > 10000){
+        Serial.println(WiFi.status());
+        return false;
+      }
+
+      delay(100);
+    }
+    
+    Serial.println("Verbinding geslaagd!");
+    return true;
+}
 
 void setup() {
-  // put your setup code here, to run once:
-  
+  Serial.begin(115200);
+  delay(2000);
+  Serial.println("Setup gestart.");
+
+  // Netwerkconfiguratie
+  WiFi.mode(WIFI_STA);
+
+  if (!WiFi.config(ip, gateway, subnet)) {
+    Serial.println("Netwerkconfiguratie mislukt.");
+  }
+
+  while(!connectWifi()){
+    Serial.println("Verbinding mislukt door timeout.");
+  }
+
+  // Drukknop
+  pinMode(buttonPin, INPUT_PULLUP);
 
 }
 
 void loop() {
-  // put your main code here, to run repeatedly:
+  checkWifi(); // Controleert de verbinding en gaat enkel door bij een geslaagde verbinding 
+
+  // Drukknopdetectie 
+  bool buttonPressed = true;
+  unsigned long t0 = millis();
+
+  
+  while(millis()-t0 < 100){
+    if(digitalRead(buttonPin) == HIGH){
+      buttonPressed = false;
+      break;
+    }
+    delay(10);
+  }
+
+  while(digitalRead(buttonPin) == LOW){
+    Serial.println("Button hold");
+  }
+
+  if (buttonPressed) Serial.println("Deurbel ingedrukt");cd 
 
 }
