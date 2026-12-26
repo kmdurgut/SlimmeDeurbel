@@ -66,19 +66,23 @@ void loop() {
   bool buttonPressed = true;
   unsigned long t0 = millis();
 
-  
-  while(millis()-t0 < 100){
+  // Debouncen
+  while(millis()-t0 < 50){
     if(digitalRead(buttonPin) == HIGH){
       buttonPressed = false;
       break;
     }
-    delay(10);
+    delay(5);
   }
 
-  while(digitalRead(buttonPin) == LOW){
-    Serial.println("Button hold");
+  if (buttonPressed) {
+      // Wachten tot de knop wordt losgelaten
+      while (digitalRead(buttonPin) == LOW) {
+        Serial.println("Hold");
+        delay(10);
+      }`
   }
 
-  if (buttonPressed) Serial.println("Deurbel ingedrukt");cd 
+  if (buttonPressed) Serial.println("Deurbel ingedrukt");
 
 }
