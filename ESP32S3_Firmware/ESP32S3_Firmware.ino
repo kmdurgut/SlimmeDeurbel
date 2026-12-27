@@ -109,14 +109,6 @@ void setup() {
 
 void loop() {
   checkWifi(); // Controleert de verbinding en gaat enkel door bij een geslaagde verbinding 
-
-  ButtonState buttonState = checkButton();
-  if(buttonState.newPress){
-    Serial.println("Knop ingedrukt.");
-  }
-
-  if(buttonState.longHold){
-    Serial.println("Hold.");
-  }
+  
 
 }
